@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Steam Revenue Predictor Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.4);
+            --bg: #0f172a;
+            --surface: rgba(30, 41, 59, 0.7);
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #22d3ee;
+            --success: #10b981;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(34, 211, 238, 0.1) 0px, transparent 50%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            position: relative;
+        }
+
+        .glass-card {
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 3rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -1px;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .grid-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-left: 4px;
+        }
+
+        input, select {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: var(--text);
+            font-size: 1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px var(--primary-glow);
+            transform: translateY(-2px);
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--primary), #4f46e5);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            padding: 16px 32px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.4);
+            margin-top: 1rem;
+        }
+
+        button:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.5);
+        }
+
+        button:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        #result-container {
+            margin-top: 2.5rem;
+            padding: 2rem;
+            border-radius: 20px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            text-align: center;
+            display: none;
+            animation: slideUp 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-label {
+            font-size: 1rem;
+            color: var(--success);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .result-value {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .loader {
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+            display: none;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 640px) {
+            .glass-card { padding: 1.5rem; }
+            h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="glass-card">
+            <header>
+                <h1>Steam Revenue Intel</h1>
+                <p class="subtitle">Next-gen AI Revenue Prediction Model</p>
+            </header>
+
+            <form id="predictForm">
+                <div class="grid-form">
+                    <div class="input-group">
+                        <label for="AppID">App ID</label>
+                        <input type="number" id="AppID" value="123450" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="Name">Game Name</label>
+                        <input type="text" id="Name" value="Cyber Odyssey" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="Release_Date">Release Date</label>
+                        <input type="date" id="Release_Date" value="2026-03-26" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="Primary_Genre">Primary Genre</label>
+                        <select id="Primary_Genre">
+                            <option value="Action">Action</option>
+                            <option value="Adventure">Adventure</option>
+                            <option value="Indie">Indie</option>
+                            <option value="RPG">RPG</option>
+                            <option value="Strategy">Strategy</option>
+                            <option value="Simulation">Simulation</option>
+                        </select>
+                    </div>
+                    <div class="input-group full-width">
+                        <label for="All_Tags">Game Tags (comma separated)</label>
+                        <input type="text" id="All_Tags" value="Open World, Story Rich, Sci-fi, RPG" placeholder="e.g. Action, RPG, Souls-like">
+                    </div>
+                    <div class="input-group">
+                        <label for="Price_USD">Price (USD)</label>
+                        <input type="number" step="0.01" id="Price_USD" value="59.99" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="Discount_Pct">Discount (%)</label>
+                        <input type="number" id="Discount_Pct" value="0" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="Review_Score_Pct">Review Score (%)</label>
+                        <input type="number" id="Review_Score_Pct" value="85" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="Total_Reviews">Total Reviews</label>
+                        <input type="number" id="Total_Reviews" value="15000" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="Estimated_Owners">Estimated Owners</label>
+                        <input type="number" id="Estimated_Owners" value="450000" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="24h_Peak_Players">24h Peak Players</label>
+                        <input type="number" id="24h_Peak_Players" value="5000" required>
+                    </div>
+                </div>
+
+                <button type="submit" id="submitBtn">
+                    <span id="btnText">Calculate Predicted Revenue</span>
+                    <div class="loader" id="btnLoader"></div>
+                </button>
+            </form>
+
+            <div id="result-container">
+                <span class="result-label">Predicted Market Revenue</span>
+                <div class="result-value" id="resultValue">$0.00</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('predictForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+            const btnLoader = document.getElementById('btnLoader');
+            const resultContainer = document.getElementById('result-container');
+            const resultValue = document.getElementById('resultValue');
+
+            const data = {
+                AppID: parseInt(document.getElementById('AppID').value),
+                Name: document.getElementById('Name').value,
+                Release_Date: document.getElementById('Release_Date').value,
+                Primary_Genre: document.getElementById('Primary_Genre').value,
+                All_Tags: document.getElementById('All_Tags').value,
+                Price_USD: parseFloat(document.getElementById('Price_USD').value),
+                Discount_Pct: parseFloat(document.getElementById('Discount_Pct').value),
+                Review_Score_Pct: parseFloat(document.getElementById('Review_Score_Pct').value),
+                Total_Reviews: parseInt(document.getElementById('Total_Reviews').value),
+                Estimated_Owners: parseInt(document.getElementById('Estimated_Owners').value),
+                "24h_Peak_Players": parseInt(document.getElementById('24h_Peak_Players').value)
+            };
+
+            // Loading state
+            btnText.style.display = 'none';
+            btnLoader.style.display = 'block';
+            submitBtn.disabled = true;
+            resultContainer.style.display = 'none';
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                
+                if (response.ok) {
+                    resultValue.innerText = new Intl.NumberFormat('en-US', {
+                        style: 'currency',
+                        currency: 'USD'
+                    }).format(result.predicted_revenue);
+                    resultContainer.style.display = 'block';
+                } else {
+                    alert('Error: ' + result.detail);
+                }
+            } catch (error) {
+                alert('Prediction service is not reachable. Ensure the FastAPI server is running.');
+            } finally {
+                btnText.style.display = 'block';
+                btnLoader.style.display = 'none';
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
